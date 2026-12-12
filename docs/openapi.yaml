@@ -1,0 +1,26 @@
+openapi: 3.0.3
+info: {title: Smart Money Tracker API, version: 0.1.0}
+servers: [{url: http://localhost:5000/api}]
+components: {securitySchemes: {bearer: {type: http, scheme: bearer, bearerFormat: JWT}}}
+security: [{bearer: []}]
+paths:
+  /health: {get: {summary: Health check, security: []}}
+  /auth/register: {post: {summary: "Register {name,email,password>=8}; 201 token+user, 409 duplicate, 400 invalid", security: []}}
+  /auth/login: {post: {summary: "Login {email,password}; 200 token+user, 401 invalid", security: []}}
+  /profile: {get: {summary: Get profile}, put: {summary: "Update {name?,password?}"}}
+  /accounts: {get: {summary: List accounts}, post: {summary: "Create {name,type,openingBalance}"}}
+  /accounts/{id}: {put: {summary: Edit account}, delete: {summary: "Delete (409 if it has transactions)"}}
+  /transactions: {get: {summary: "List; query search,type,method,category,account,from,to,sort,page,limit"}, post: {summary: "Create {type,amount>0,description,method,app?,account,toAccount? (transfer),category?,date?,reference?}"}}
+  /transactions/{id}: {put: {summary: Update (reverses and reapplies balances)}, delete: {summary: Delete (reverses balances)}}
+  /transactions/{id}/receipt: {post: {summary: "Upload multipart field 'receipt' (jpg/png/webp, 5MB)"}, get: {summary: Download own receipt}}
+  /dashboard: {get: {summary: Totals, balances, recent}}
+  /budgets: {get: {summary: "Budgets with spent/remaining/percent/status"}, post: {summary: "Create {category,limit}"}}
+  /budgets/{id}: {put: {summary: Edit}, delete: {summary: Delete}}
+  /recurring: {get: {summary: List}, post: {summary: Create}}
+  /recurring/{id}: {put: {summary: "Edit / pause (active:false)"}, delete: {summary: Cancel}}
+  /recurring/process: {post: {summary: Process due items now (idempotent)}}
+  /reports: {get: {summary: "Query group=day|week|month|year, from, to"}}
+  /reports/pdf: {get: {summary: PDF report, query from,to}}
+  /export/csv: {get: {summary: "CSV; query type,from,to,account"}}
+  /import/preview: {post: {summary: "{csv} -> rows with valid/duplicate flags"}}
+  /import/confirm: {post: {summary: "{accountId,rows} -> created/skipped"}}
